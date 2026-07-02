@@ -1,9 +1,11 @@
-import browser from "webextension-polyfill";
 import type { Match } from "../types";
-import { getMatchId, getAuthInfo } from "../utils/user";
+import { getMatchId } from "../utils/user";
 import pMemoize from "p-memoize";
 
 const CACHE_TIME = 60000;
+
+// Same-origin FACEIT API — cookies authenticate the request automatically.
+const BASE_URL = "https://www.faceit.com/api";
 
 const playerMatchResults: {
   [playerId: string]: {
@@ -108,18 +110,20 @@ const fetchAPI = async <T>(path: string): Promise<T | null> => {
   if (typeof path !== "string") return null;
 
   try {
-    const auth = getAuthInfo();
-    const response = await browser.runtime?.sendMessage({ path, token: auth.token });
-    const { result, code, payload } = response ?? ({} as any);
+    const res = await fetch(`${BASE_URL}${path}`, { credentials: "include" });
+    if (!res.ok) return null;
+
+    const json: any = await res.json();
+    const { result, code, payload } = json ?? {};
 
     if (
-      (result && result.toUpperCase() !== "OK") ||
-      (code && code.toUpperCase() !== "OPERATION-OK")
+      (result && String(result).toUpperCase() !== "OK") ||
+      (code && String(code).toUpperCase() !== "OPERATION-OK")
     ) {
-      throw new Error(JSON.stringify({ result, code, payload }));
+      return null;
     }
 
-    return payload || response;
+    return (payload ?? json) as T;
   } catch (err) {
     console.error("Error fetching API:", err);
     return null;

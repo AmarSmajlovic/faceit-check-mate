@@ -1222,7 +1222,7 @@ var require_retry = __commonJS((exports) => {
 });
 
 // src/background.ts
-var import_webextension_polyfill2 = __toESM(require_browser_polyfill(), 1);
+var import_webextension_polyfill = __toESM(require_browser_polyfill(), 1);
 
 // node_modules/p-retry/index.js
 var import_retry = __toESM(require_retry(), 1);
@@ -1327,20 +1327,15 @@ async function pRetry(input, options) {
 }
 
 // src/utils/api.ts
-var import_webextension_polyfill = __toESM(require_browser_polyfill(), 1);
-var BASE_URL = "https://api.faceit.com";
+var BASE_URL = "https://www.faceit.com/api";
 var faceitAPI = async (path, token = undefined) => {
   try {
-    token = token || (await import_webextension_polyfill.default?.cookies.get({
-      name: "t",
-      url: "https://faceit.com"
-    }))?.value;
-    const options = {
+    const response = await pRetry(() => fetch(`${BASE_URL}${path}`, {
+      credentials: "include",
       headers: {
         ...token && { Authorization: `Bearer ${token}` }
       }
-    };
-    const response = await pRetry(() => fetch(`${BASE_URL}${path}`, options).then((res) => {
+    }).then((res) => {
       if (res.status === 404) {
         throw new pRetry.AbortError(res.statusText);
       } else if (!res.ok) {
@@ -1359,11 +1354,23 @@ var faceitAPI = async (path, token = undefined) => {
 };
 
 // src/background.ts
-import_webextension_polyfill2.default.runtime.onMessage.addListener((message, _, sendResponse) => {
+var getCurrentUser = async () => {
+  try {
+    const me = await faceitAPI("/users/v1/sessions/me");
+    return { token: null, id: me?.payload?.id || null };
+  } catch {
+    return { token: null, id: null };
+  }
+};
+import_webextension_polyfill.default.runtime.onMessage.addListener((message, _, sendResponse) => {
   if (!message)
     return false;
-  const { path, token } = message;
-  faceitAPI(path, token).then((res) => sendResponse(res)).catch((err) => {
+  if (message.type === "getAuth") {
+    getCurrentUser().then(sendResponse).catch(() => sendResponse({ token: null, id: null }));
+    return true;
+  }
+  const { path } = message;
+  faceitAPI(path).then((res) => sendResponse(res)).catch((err) => {
     console.error(err);
     sendResponse(null);
   });

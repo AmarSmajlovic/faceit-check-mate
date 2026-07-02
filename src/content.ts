@@ -1,3 +1,4 @@
+import browser from "webextension-polyfill";
 import { fetchAllMatches, getPlayerByNickname } from "./http";
 import { findCommonMatches, getCurrentUserId, getMatchId, getAuthInfo } from "./utils/user";
 
@@ -5,6 +6,25 @@ import { findCommonMatches, getCurrentUserId, getMatchId, getAuthInfo } from "./
  * PRODUCTION READY - Version 1.2
  */
 const DEBUG_MODE = false;
+
+// FACEIT localizes the ban notification, so match the "banned" verb across the
+// languages CS players commonly use (lowercased before comparison).
+const BAN_KEYWORDS = [
+  "banned",       // English
+  "gesperrt",     // German
+  "banido",       // Portuguese
+  "baneado",      // Spanish
+  "bloqueado",    // Spanish / Portuguese
+  "banni",        // French
+  "bannato",      // Italian
+  "bannata",      // Italian
+  "bannito",      // Italian (variant)
+  "zbanowany",    // Polish
+  "zablokowany",  // Polish
+  "yasaklandı",   // Turkish
+  "заблокирован", // Russian (blocked)
+  "забанен",      // Russian (banned)
+];
 
 // CSS for the spinning animation
 const style = document.createElement('style');
@@ -38,7 +58,19 @@ const checkPlayerMatches = async (id: string) => {
 
 const checkAndCompareMatches = async (bannedUserId: string, nickName: string) => {
   try {
-    const auth = getAuthInfo();
+    let auth = getAuthInfo();
+
+    if (!auth.id) {
+      // New FACEIT UI keeps auth in cookies only, so resolve the current user
+      // from the same-origin session endpoint.
+      const me = await fetch("https://www.faceit.com/api/users/v1/sessions/me", {
+        credentials: "include",
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+      if (me?.payload?.id) auth.id = me.payload.id;
+    }
+
     if (!auth.id) return "ERROR";
 
     const currentPlayerMatches = await checkPlayerMatches(auth.id);
@@ -70,7 +102,8 @@ const observer = new MutationObserver(async () => {
 
       // Check for banned text across the whole notification body, not just first span
       const fullText = bodyElement?.textContent || element.textContent || "";
-      const isBanned = fullText.includes("banned");
+      const lowerText = fullText.toLowerCase();
+      const isBanned = BAN_KEYWORDS.some((k) => lowerText.includes(k));
 
       // Prefer the <strong> inside Body for the display nickname
       const strongElement = bodyElement?.querySelector("strong") ?? element.querySelector("strong");

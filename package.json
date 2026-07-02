@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "bun build src/background.ts --outdir=public --target=browser && bun build src/content.ts --outdir=public --target=browser && bun build src/popup.ts --outdir=public --target=browser",
-    "zip": "zip -r faceit-checkmate-v1.2.zip public",
+    "zip": "cd public && zip -r ../faceit-checkmate.zip . -x '.*' && cd ..",
     "release": "npm run build && npm run zip"
   },
 

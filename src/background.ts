@@ -1,27 +1,33 @@
 import browser from "webextension-polyfill";
 import { faceitAPI } from "./utils/api";
 
-// Check if the environment is development
-// if (process.env.NODE_ENV === "development") {
-//   browser.commands.onCommand.addListener((command: string) => {
-//     if (command === "reload_extension") {
-//       browser.runtime.reload();
-//     }
-//   });
-// }
+// Resolve the logged-in user from the same-origin session endpoint. Cookies
+// (sent via credentials) authenticate the request — no token needed.
+const getCurrentUser = async (): Promise<{ token: string | null; id: string | null }> => {
+  try {
+    const me = await faceitAPI("/users/v1/sessions/me");
+    return { token: null, id: me?.payload?.id || null };
+  } catch {
+    return { token: null, id: null };
+  }
+};
 
 // @ts-ignore
 browser.runtime.onMessage.addListener((message: any, _, sendResponse) => {
   if (!message) return false;
 
-  const { path, token } = message;
+  if (message.type === "getAuth") {
+    getCurrentUser().then(sendResponse).catch(() => sendResponse({ token: null, id: null }));
+    return true;
+  }
 
-  // Call the faceitAPI and send the response back
-  faceitAPI(path, token)
+  const { path } = message;
+
+  faceitAPI(path)
     .then((res) => sendResponse(res))
     .catch((err) => {
       console.error(err);
-      sendResponse(null); // Send null in case of error
+      sendResponse(null);
     });
 
   return true;
