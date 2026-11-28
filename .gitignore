@@ -173,3 +173,10 @@ dist
 
 # Finder (MacOS) folder config
 .DS_Store
+
+# local-only
+.claude/
+*.zip
+website/
+.DS_Store
+.next/
