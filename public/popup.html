@@ -162,6 +162,31 @@
     .footer b {
       color: var(--primary);
     }
+    .also {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .also img {
+      width: 24px;
+      height: 24px;
+    }
+
+    .also b {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .also:hover b {
+      color: var(--primary);
+    }
   </style>
 </head>
 
@@ -189,6 +214,11 @@
       </a>
     </div>
   </div>
+
+  <a class="also" href="https://www.smokepractice.com/?utm_source=checkmate&utm_medium=popup" target="_blank" rel="noopener">
+    <img src="icons/smokepractice.png" alt="">
+    <span>Also by picrone: <b>SmokePractice</b><br>Practice CS2 smokes in 3D, in your browser.</span>
+  </a>
 
   <div class="footer">
     Made by <b>picrone</b>
