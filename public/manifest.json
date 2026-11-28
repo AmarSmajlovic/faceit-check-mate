@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "CheckMate for FACEIT",
   "short_name": "CheckMate",
-  "version": "1.25",
+  "version": "1.26",
   "description": "Adds a Match Details button to FACEIT ban notifications and opens the CS2 match you played with the banned player.",
   "icons": {
     "16": "icons/icon16.png",
@@ -10,9 +10,6 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": [
-    "cookies"
-  ],
   "host_permissions": [
     "https://*.faceit.com/*"
   ],

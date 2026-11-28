@@ -1,0 +1,31 @@
+NAME (comes from manifest): CheckMate for FACEIT
+
+SUMMARY (comes from manifest, 115/132 chars):
+Adds a Match Details button to FACEIT ban notifications and opens the CS2 match you played with the banned player.
+
+CATEGORY: Fun   (or Tools)
+LANGUAGE: English
+
+DESCRIPTION (paste into "Description"):
+FACEIT tells you a player you reported was banned — but not which match it was.
+CheckMate fixes that.
+
+• A "Match Details" button appears right on the ban notification
+• One click opens the exact CS2 match room you shared with that player
+• No account, free, nothing sent to any server — it reads your own FACEIT data locally
+
+It never clicks, posts or reports anything for you.
+Independent project, not affiliated with FACEIT or Valve.
+
+Website: https://faceitcheckmate.com
+Privacy policy: https://faceitcheckmate.com/privacy
+
+GRAPHICS (this folder):
+- Store icon: ../icon128.png
+- Screenshots (1280x800): shot1.png, shot2.png, shot3.png
+- Small promo tile (440x280): promo-tile-440x280.png
+
+PRIVACY TAB — permission justifications:
+- Host permission https://*.faceit.com/*: Injects the Match Details button on FACEIT notifications and requests match data from FACEIT.
+Single purpose: Find the FACEIT match a user shared with a player who was later banned.
+Data usage: Does not collect or transmit user data.
